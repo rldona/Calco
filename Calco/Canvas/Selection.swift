@@ -346,9 +346,12 @@ enum SelectionPixels {
         guard after.count == before.count, after.count == mask.count * 4 else { return after }
         var out = before
         for (i, m) in mask.enumerated() where m > 0 {
+            let cov: Int = Int(m)
             for c in 0..<4 {
                 let p = i * 4 + c
-                out[p] = UInt8((Int(after[p]) * Int(m) + Int(before[p]) * (255 - Int(m)) + 127) / 255)
+                let inside: Int = Int(after[p]) * cov
+                let outside: Int = Int(before[p]) * (255 - cov)
+                out[p] = UInt8((inside + outside + 127) / 255)
             }
         }
         return out
